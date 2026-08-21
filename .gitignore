@@ -1,0 +1,18 @@
+# Wi-Fi credentials, never commit these
+LD2450_ESP32_WebRadar/arduino_secrets.h
+
+# Arduino build output
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# Local captures from /log
+*.csv
+
+# Editor and OS noise
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak
