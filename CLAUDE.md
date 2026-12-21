@@ -1,72 +1,46 @@
 # CLAUDE.md
 
-Guidance for working in this repository.
+Arduino sketch: an ESP32 reads an HLK-LD2450 radar over UART, tracks people and serves a live web page.
 
-## What this is
+- `LD2450_ESP32_WebRadar/LD2450_ESP32_WebRadar.ino`: firmware
+- `LD2450_ESP32_WebRadar/page.h`: the web page, one `PROGMEM` string
 
-Single-sketch Arduino project: an ESP32 reads an HLK-LD2450 mmWave radar over UART, tracks targets, and serves a live web plot. Everything lives in `LD2450_ESP32_WebRadar/LD2450_ESP32_WebRadar.ino`, including the web page as a `PROGMEM` string.
-
-## Build and flash
-
-The Arduino IDE bundles `arduino-cli`, which picks up the IDE's installed cores automatically:
+## Build
 
 ```
-"$ARDUINO_IDE/resources/app/lib/backend/resources/arduino-cli.exe" \
-  compile --fqbn esp32:esp32:esp32 LD2450_ESP32_WebRadar
-
-"$ARDUINO_IDE/resources/app/lib/backend/resources/arduino-cli.exe" \
-  upload --fqbn esp32:esp32:esp32 -p COM6 LD2450_ESP32_WebRadar
+arduino-cli compile --fqbn esp32:esp32:esp32 LD2450_ESP32_WebRadar
+arduino-cli upload  --fqbn esp32:esp32:esp32 -p COM6 LD2450_ESP32_WebRadar
 ```
 
-Requires the WebSockets library by Links2004 (`arduino-cli lib install WebSockets`).
+Needs the WebSockets library by Links2004. The Arduino IDE bundles `arduino-cli` under `resources/app/lib/backend/resources/`.
 
-## Gotchas
+## Rules
 
-**Function ordering.** The `.ino` preprocessor injects generated prototypes above the first function definition in the file, and those prototypes reference `Det`. Any function defined before `struct Det` causes `'Det' was not declared in this scope`. Keep all function definitions below the structs.
+- Keep every function below the structs in the `.ino`. The generated prototypes use `Det`.
+- Keep both files pure ASCII. Don't edit them with `Set-Content` or `Out-File`, which add a BOM.
+- Credentials stay in `arduino_secrets.h`, which is gitignored.
+- The LD2450 stores its mode and zones in its own flash. Show what it reports, never what was last sent.
+- The page works offline: no external fonts, scripts or images.
+- Keep UI text, comments and docs short.
 
-**Never edit this file with `Set-Content` or `Out-File`.** They write a UTF-8 BOM and can mangle non-ASCII characters. The sketch is pure ASCII and should stay that way. Use the editing tools.
+## Coordinates
 
-**Credentials.** `arduino_secrets.h` is gitignored. Do not move credentials back into the `.ino`.
+`x` is sideways, `y` is forward, in mm. Bearing is `atan2(x, y)`. `mirror` negates `x` while parsing, so everything after that shares one frame. Zone corners stay in the radar's own frame.
 
-**The LD2450 keeps its own persistent config.** Tracking mode and zone filters live in the module's flash and survive reflashing the ESP32. The firmware queries the real state 1.5 s after boot rather than assuming it. Do not reintroduce code that infers module state from what we last commanded.
+## Tuning
 
-## Changing tracker parameters
+Tune from a capture, not by feel:
 
-Do not tune by intuition. The parameters are set from measurements, and previous values calibrated against a different mounting were actively harmful.
-
-To retune:
-
-1. `curl http://radar.local/log?clear=1`
-2. Walk the paths that matter, at realistic distances
+1. `curl "http://radar.local/log?clear=1"`
+2. Walk the paths that matter
 3. `curl http://radar.local/log > capture.csv`
-4. Set `coast` from the actual dropout gap lengths, and `az` from the bearing jitter at range
+4. Set `coast` from the dropout lengths and `az` from the bearing jitter
 
-Tuning is live over the WebSocket, so this needs no reflash:
+The commands are listed in README.md. Values are saved 3 s after the last change.
 
-```
-az=0.40      bearing smoothing
-rg=0.55      range smoothing
-coast=12     frames to coast through a dropout
-gx=1300      cross-range gate, mm
-gr=600       along-range gate, mm
-grow=0.3     gate expansion per coasted frame
-mirror=1     flip the x axis
-mode=multi   LD2450 tracking mode, writes to the module's flash
-mod=query    read the module's real config
-prefs=reset  clear saved tuning
-```
+## When tracking looks wrong
 
-Values persist to NVS, debounced 3 s. Compiled defaults only apply on first boot with empty NVS.
-
-## Diagnosing before changing code
-
-Most apparent tracker bugs in this project turned out to be sensor placement or module configuration. Check in this order:
-
-1. Pull `/log` and look at the raw detection columns. If the module never saw the target, the tracker is not the problem.
-2. Check `mod.mode` (1 is single target, 2 is multi). Single-target mode makes the module commit to one target and ignore everything else.
-3. Check `mod.zt` for zone filters, which filter radar-side before the UART.
-4. Check the mounting edge and the aim. See the mounting section of README.md.
-
-## Coordinate conventions
-
-`x` is lateral, `y` is forward, both in mm. Bearing is `atan2(x, y)`. The mirror flag negates `x` at the parse stage, so plot, readouts, aim assist, and the CSV log all share one frame of reference. CSV captures record the mirror state in their header line, because `x` signs are meaningless without it.
+1. `/log`: if the raw columns (`d0x`...) are empty (-32768), the radar never saw the person.
+2. `mod.mode` in `/targets`: 1 is single, 2 is multi.
+3. `mod.zt`: above 0 means a zone filter is hiding people.
+4. Check that the board stands on its short edge and is aimed at the room.
