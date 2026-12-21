@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" role="img" aria-label="Wiring: 5V to 5V, GND to GND, TX to GPIO16, RX to GPIO17">
+  <style>
+    text{font-family:Bahnschrift,"Avenir Next",Roboto,"Segoe UI",sans-serif;font-size:18px;fill:#dbe7f2}
+    .name{font-size:22px;font-weight:600}
+    .wire{fill:none;stroke-width:5;stroke-linecap:round}
+    .pin{fill:#0d151d;stroke:#dbe7f2;stroke-width:3}
+  </style>
+  <rect width="880" height="380" rx="12" fill="#0d151d"/>
+
+  <text class="name" x="70" y="62">HLK-LD2450</text>
+  <rect x="70" y="82" width="230" height="236" rx="6" fill="#1b2a3a"/>
+  <g fill="#5d7994">
+    <rect x="96" y="112" width="34" height="34"/><rect x="96" y="160" width="34" height="34"/>
+    <rect x="96" y="208" width="34" height="34"/><rect x="96" y="256" width="34" height="34"/>
+    <rect x="148" y="160" width="34" height="34"/><rect x="148" y="208" width="34" height="34"/>
+  </g>
+
+  <text class="name" x="580" y="62">ESP32</text>
+  <rect x="580" y="82" width="230" height="236" rx="6" fill="#1b2a3a"/>
+  <rect x="708" y="150" width="80" height="96" rx="4" fill="#3a5169"/>
+  <path d="M712 136V108h14v20h14v-20h14v20h14v-20h16v28" fill="none" stroke="#5d7994" stroke-width="4"/>
+  <rect x="728" y="288" width="40" height="38" rx="4" fill="#3a5169"/>
+
+  <path class="wire" stroke="#ff6b6b" d="M300 124H580"/>
+  <path class="wire" stroke="#8399ad" d="M300 175H580"/>
+  <path class="wire" stroke="#ffb340" d="M300 225H580"/>
+  <path class="wire" stroke="#4dd8ff" d="M300 276H580"/>
+
+  <g class="pin">
+    <circle cx="300" cy="124" r="8"/><circle cx="300" cy="175" r="8"/><circle cx="300" cy="225" r="8"/><circle cx="300" cy="276" r="8"/>
+    <circle cx="580" cy="124" r="8"/><circle cx="580" cy="175" r="8"/><circle cx="580" cy="225" r="8"/><circle cx="580" cy="276" r="8"/>
+  </g>
+
+  <g text-anchor="end">
+    <text x="280" y="130">5V</text><text x="280" y="181">GND</text><text x="280" y="231">TX</text><text x="280" y="282">RX</text>
+  </g>
+  <text x="600" y="130">5V / VIN</text><text x="600" y="181">GND</text><text x="600" y="231">GPIO16</text><text x="600" y="282">GPIO17</text>
+</svg>
