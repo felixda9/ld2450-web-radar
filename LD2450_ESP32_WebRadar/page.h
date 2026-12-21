@@ -16,7 +16,7 @@ static const char PAGE[] PROGMEM = R"HTMLPAGE(<!doctype html>
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{display:grid;grid-template:"head head" 52px "scope side" minmax(0,1fr) "hist side" 172px / minmax(0,1fr) 332px;
+  body{display:grid;grid-template:"head head" 52px "scope side" minmax(0,1fr) "hist side" auto / minmax(0,1fr) 332px;
        background:var(--bg);color:var(--ink);overflow:hidden;
        font:15px/1.3 Bahnschrift,"Avenir Next",Roboto,"Segoe UI",sans-serif;
        font-variant-numeric:tabular-nums}
@@ -48,7 +48,8 @@ static const char PAGE[] PROGMEM = R"HTMLPAGE(<!doctype html>
   .tools{position:absolute;z-index:1;top:16px;left:18px;right:18px;display:flex;
          justify-content:space-between;pointer-events:none}
   .tools>*{pointer-events:auto}
-  .hist{grid-area:hist;position:relative;min-height:0;border-top:1px solid var(--rule);background:#0e1620}
+  .hist{grid-area:hist;position:relative;height:172px;border-top:1px solid var(--rule);background:#0e1620}
+  .hist[hidden]{display:none}
 
   aside{grid-area:side;overflow-y:auto;background:var(--panel);border-left:1px solid var(--rule)}
   section{padding:14px 18px 12px;border-bottom:1px solid var(--rule)}
@@ -151,12 +152,13 @@ static const char PAGE[] PROGMEM = R"HTMLPAGE(<!doctype html>
       <button data-layer="trails">Trails</button>
       <button data-layer="raw">Raw points</button>
       <button data-layer="heat">Heatmap</button>
+      <button data-layer="graph">Graph</button>
     </div>
   </div>
   <canvas id="plot" role="img" aria-label="Radar"></canvas>
 </div>
 
-<div class="hist"><canvas id="hist" role="img" aria-label="Distance over the last minute"></canvas></div>
+<div class="hist" hidden><canvas id="hist" role="img" aria-label="Distance over the last minute"></canvas></div>
 
 <aside>
   <section class="people">
@@ -215,7 +217,7 @@ let data = null, lastMsg = -1e9, lastFrame = -1;
 let maxRange = +localStorage.range || 6000;
 let focus = -1, focusFrom = '';      // colour slot under the pointer, and where the pointer is
 
-const layers = {trails:true, raw:false, heat:false};
+const layers = {trails:true, raw:false, heat:false, graph:false};
 for (const k in layers) if (localStorage[k]) layers[k] = localStorage[k] === '1';
 
 const css = getComputedStyle(document.documentElement);
@@ -333,7 +335,7 @@ function draw(now){
   }
   ctx.globalAlpha = 1;
 
-  drawHistory(now, lost);
+  if (layers.graph) drawHistory(now, lost);
   requestAnimationFrame(draw);
 }
 
@@ -681,11 +683,12 @@ for (const r of document.getElementsByName('range')){
 }
 for (const b of document.querySelectorAll('[data-layer]')){
   const k = b.dataset.layer;
-  b.setAttribute('aria-pressed', layers[k]);
-  b.onclick = () => {
-    layers[k] = !layers[k]; localStorage[k] = layers[k] ? 1 : 0;
+  const show = () => {
     b.setAttribute('aria-pressed', layers[k]);
+    if (k === 'graph') hist.cv.parentNode.hidden = !layers.graph;
   };
+  b.onclick = () => { layers[k] = !layers[k]; localStorage[k] = layers[k] ? 1 : 0; show(); };
+  show();
 }
 $('zoneoff').onclick = () => send('mod=zoneoff');
 
