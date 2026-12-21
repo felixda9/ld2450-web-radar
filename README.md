@@ -5,7 +5,9 @@
   An HLK-LD2450 mmWave radar and an ESP32. No cloud, no app.
 </p>
 
-<br>
+<p align="center">
+  <img src="docs/screenshot.png" alt="Three people on the radar plot, with the settings panel on the right">
+</p>
 
 - Follows up to 3 people at once, at about 11 updates per second
 - Keeps track of who is who, even when the radar briefly loses someone
@@ -15,7 +17,7 @@
 ## Wiring
 
 <p align="center">
-  <img src="docs/wiring.svg" alt="LD2450 5V to ESP32 5V, GND to GND, TX to GPIO16, RX to GPIO17" width="720">
+  <img src="docs/wiring.svg" alt="Schematic: LD2450 5V to ESP32 5V/VIN, GND to GND, TX to GPIO16, RX to GPIO17">
 </p>
 
 Connect all four wires. Without RX, the radar's own settings can't be read or changed.
