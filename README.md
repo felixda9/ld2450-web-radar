@@ -17,10 +17,10 @@
 ## Wiring
 
 <p align="center">
-  <img src="docs/wiring.svg" alt="Schematic: LD2450 5V to ESP32 5V/VIN, GND to GND, TX to GPIO16, RX to GPIO17">
+  <img src="docs/wiring.svg" alt="LD2450 5V to ESP32 VIN, RX to GPIO17, TX to GPIO16, GND to GND">
 </p>
 
-Connect all four wires. Without RX, the radar's own settings can't be read or changed.
+Connect all four wires. On other ESP32 boards, use the pins with the same GPIO numbers. **VIN** may be labelled **5V**.
 
 ## Setup
 
