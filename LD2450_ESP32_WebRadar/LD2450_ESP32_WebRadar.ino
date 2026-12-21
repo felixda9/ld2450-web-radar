@@ -87,6 +87,7 @@ uint32_t g_dropouts       = 0;
 bool     g_dirty          = false;
 uint32_t g_lastPushMs     = 0;
 uint32_t g_wifiRetryMs    = 0;
+int      g_rssi           = 0;      // dBm, 0 = not on Wi-Fi
 
 // The module's own settings, as it last reported them.
 uint8_t  g_modMode  = 0;           // 0 unknown, 1 single, 2 multi
@@ -408,9 +409,10 @@ static size_t buildJson(char* out, size_t cap) {
     if (n < cap) n += snprintf(out + n, cap - n, fmt, args...);
   };
 
-  add("{\"n\":%lu,\"fps\":%.1f,\"age\":%lu,\"drop\":%lu,",
+  add("{\"n\":%lu,\"fps\":%.1f,\"age\":%lu,\"drop\":%lu,\"up\":%lu,\"rssi\":%d,",
       (unsigned long)g_frames, g_fps,
-      (unsigned long)(millis() - g_lastFrameMs), (unsigned long)g_dropouts);
+      (unsigned long)(millis() - g_lastFrameMs), (unsigned long)g_dropouts,
+      (unsigned long)(millis() / 1000), g_rssi);
   add("\"cfg\":{\"az\":%.2f,\"rg\":%.2f,\"coast\":%d,\"gx\":%d,\"gr\":%d,"
       "\"grow\":%.2f,\"mirror\":%d},\"t\":[",
       g_cfg.alphaA, g_cfg.alphaR, g_cfg.maxMiss, (int)g_cfg.gateCross,
@@ -615,6 +617,7 @@ void loop() {
     g_fps = g_fpsCounter * 1000.0f / (now - g_fpsWindowStart);
     g_fpsCounter = 0;
     g_fpsWindowStart = now;
+    g_rssi = WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0;
   }
 
   if (now - g_lastFrameMs > RADAR_LOST_MS) clearTracks();

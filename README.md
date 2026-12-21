@@ -6,11 +6,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Three people on the radar plot, with the settings panel on the right">
+  <img src="docs/screenshot.png" alt="Three people on the radar plot with a heatmap, a distance graph below and the settings on the right">
 </p>
 
 - Follows up to 3 people at once, at about 11 updates per second
 - Keeps track of who is who, even when the radar briefly loses someone
+- Distance graph for the last minute, and a heatmap of where people spend time
 - Works on phone and desktop
 - Settings change live and survive a reboot
 
@@ -44,6 +45,7 @@ Connect all four wires. On other ESP32 boards, use the pins with the same GPIO n
 |---|---|
 | **Range** | How far the plot reaches |
 | **Raw points** | Show the radar's unfiltered readings |
+| **Heatmap** | Show where people spend the most time |
 | **Flip left and right** | Turn on or off if the dots move the wrong way |
 | **Track** | Follow one person, or up to three |
 | **Smoothing** | Higher is steadier, lower reacts faster |
